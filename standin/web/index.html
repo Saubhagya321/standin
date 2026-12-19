@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Standin</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header>
+  <h1>Standin</h1>
+  <label class="pick">Meeting
+    <select id="meetings"></select>
+  </label>
+  <form id="new"><input id="title" placeholder="New meeting name" maxlength="200" required aria-label="New meeting name"><button>Create meeting</button></form>
+  <p id="engine" class="quiet"></p>
+</header>
+<div id="where" role="status" hidden><p></p><button id="out" class="plain">Take her out</button></div>
+<p id="notice" role="status" hidden></p>
+<main hidden>
+  <section aria-labelledby="h-prep">
+    <h2 id="h-prep">Prepare</h2>
+    <p class="quiet">Add agendas, notes and saved emails. Text, Markdown, CSV, PDF and .eml files work. Start a paragraph with “Private:” and your stand-in will never see it.</p>
+    <label class="drop" id="drop">Choose or drop files<input id="files" type="file" multiple accept=".txt,.md,.csv,.pdf,.eml"></label>
+    <ul id="docs"></ul>
+    <button id="mkbrief">Write brief</button>
+    <label for="brief">Brief</label>
+    <textarea id="brief" rows="11" placeholder="Write it yourself, or add documents and choose Write brief. This is what your stand-in knows by heart."></textarea>
+    <button id="savebrief" class="plain">Save brief</button>
+  </section>
+  <section aria-labelledby="h-live" class="live">
+    <h2 id="h-live">Attend the meeting</h2>
+    <p class="quiet">You join the call, and your stand-in listens and speaks through a tab you share. The meeting must be open in a Chrome or Edge tab, not in an app. If you have to go, choose Carry on without me on that tab: your stand-in finishes the meeting and drafts the minutes.</p>
+    <div class="row"><button id="stage">Open the meeting tab</button><label class="check"><input type="checkbox" id="named"> Group meeting: answer only when named</label></div>
+    <p class="quiet">It hears the other people in the call, not you, because a meeting never plays your own voice back to you. To try it alone, join from a phone in another room.</p>
+    <form id="send" hidden>
+      <label for="link">Or send it to Google Meet as a guest. Google may refuse.</label>
+      <div class="row"><input id="link" placeholder="https://meet.google.com/abc-defg-hij" required><button id="go" class="plain">Send to meeting</button><button id="recall" type="button" class="plain" hidden>Ask to leave</button></div>
+    </form>
+    <p id="botstate" class="quiet" role="status"></p>
+    <h2>Rehearse</h2>
+    <div class="row">
+      <button id="call" class="go">Start talking</button>
+      <label class="check"><input type="checkbox" id="group"> Group call: answer only when named</label>
+    </div>
+    <canvas id="lanes" height="132" aria-label="Who is speaking over the last 20 seconds"></canvas>
+    <p id="state" class="quiet" role="status">Use headphones so your stand-in does not hear itself.</p>
+    <ol id="turns"></ol>
+    <form id="type"><input id="line" placeholder="Or type what a guest would say" aria-label="Type a line" disabled><button disabled>Say it</button></form>
+    <p id="timing" class="quiet"></p>
+  </section>
+  <section aria-labelledby="h-mom">
+    <h2 id="h-mom">Review minutes</h2>
+    <button id="mkmom">Draft minutes</button>
+    <div id="mom" hidden>
+      <div id="flags" hidden><strong>Check these before approving</strong><ul></ul></div>
+      <label for="m-sum">Summary</label><textarea id="m-sum" rows="5"></textarea>
+      <label for="m-dec">Decisions, one per line</label><textarea id="m-dec" rows="3"></textarea>
+      <label for="m-act">Action items, one per line: task | owner | due</label><textarea id="m-act" rows="4"></textarea>
+      <label for="m-open">Open questions, one per line</label><textarea id="m-open" rows="4"></textarea>
+      <div class="row"><button id="savemom" class="plain">Save changes</button><button id="approve">Approve minutes</button></div>
+      <button id="eml" class="plain" hidden>Download email draft</button>
+      <p id="momstate" class="quiet" role="status"></p>
+    </div>
+  </section>
+</main>
+<script src="/static/call.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

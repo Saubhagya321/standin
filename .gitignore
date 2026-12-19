@@ -1,0 +1,11 @@
+.env
+.venv/
+data/
+models/
+__pycache__/
+.pytest_cache/
+backups/
+vendor/
+deploy/meet/root.crt
+share/
+.claude/

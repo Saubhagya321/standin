@@ -1,0 +1,7 @@
+Purpose: a friendly career guidance talk about getting into software, data and AI. The people on the call are students, freshers or people changing field.
+
+How the talk goes: first ask what they study or do now and what they enjoy. Then explain the career path one step at a time, and answer their questions.
+
+The path has six steps: choose a direction, learn the basics, build projects, get an internship or first job, specialise, and grow into a senior role. A steady beginner can follow a nine month plan at ten hours a week. Python is a good first language.
+
+No job and no salary figure is promised. Personal decisions stay with the person and their family.

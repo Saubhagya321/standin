@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI assistant</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/stage.css">
+</head>
+<body>
+<main id="stage">
+  <h1 id="name">&nbsp;</h1>
+  <p id="role"></p>
+  <canvas id="lanes" height="132" aria-label="Who is speaking over the last 20 seconds"></canvas>
+  <p id="caption" aria-live="polite"></p>
+  <p id="state" class="quiet" role="status"></p>
+  <div id="controls" hidden>
+    <button id="alone" class="plain" aria-pressed="false">Carry on without me</button>
+    <button id="leave" class="plain">Leave the meeting</button>
+  </div>
+</main>
+<section id="setup" aria-labelledby="h-setup">
+  <h2 id="h-setup">Bring this tab into your meeting</h2>
+  <ol>
+    <li>Join the meeting in another tab, and mute yourself there.</li>
+    <li>In the meeting, choose to present or share <b>a tab</b>. Pick this one and leave its sound on. Everyone will see this page and nothing else.</li>
+    <li>Come back here and choose Start listening. Pick the meeting’s tab and leave “Also share tab audio” on.</li>
+    <li>If you need to go, choose Carry on without me. Leave the computer plugged in with its lid open, and keep this tab in front.</li>
+  </ol>
+  <button id="start" class="go">Start listening</button>
+</section>
+<p id="notice" role="alert" hidden></p>
+<script src="/static/call.js"></script>
+<script src="/static/stage.js"></script>
+</body>
+</html>

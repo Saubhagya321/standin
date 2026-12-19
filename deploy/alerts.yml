@@ -1,0 +1,15 @@
+groups:
+  - name: standin
+    rules:
+      - alert: ServerDown
+        expr: up{job="standin"} == 0
+        for: 30s
+        annotations: {summary: "{{ $labels.instance }} is not answering"}
+      - alert: SlowReplies
+        expr: max(standin_reply_ms{quantile="0.5"}) > 3000
+        for: 5m
+        annotations: {summary: "Half of replies take more than 3 seconds"}
+      - alert: ManyBlockedSentences
+        expr: max(standin_recent_blocked_sentences) / max(standin_recent_replies) > 0.2
+        for: 5m
+        annotations: {summary: "Over a fifth of replies had to be stopped. The model or the notes have a problem"}

@@ -1,0 +1,473 @@
+[
+ {
+  "topic": "Speed",
+  "intro": "A voice agent is judged on silence. People notice a pause of about a second.",
+  "items": [
+   {
+    "title": "In the first real meeting, answers took more than 10 seconds",
+    "phase": 5,
+    "why": "Hearing one sentence took 3 to 10 seconds instead of under 1. The laptop was on battery, which slows its processor, and the video call was using the same processor. Asha's own tab made it worse: its moving bars redrew about 60 times a second, and the meeting had to compress every change.",
+    "fix": "The tab now redraws twice a second. One free Groq key moves hearing and thinking off the laptop, with the local models as a backup. On the laptop alone, the charger has to be plugged in.",
+    "cost": "With Groq, what people say and parts of your documents leave your computer.",
+    "say": "My tests ran on a quiet, plugged-in laptop, so they missed it. I read the timings of the real call, reproduced the load, and found that the machine was the bottleneck, not the code.",
+    "code": "standin/web/call.js, lanes(); standin/providers/speech.py, GroqASR; scripts/check_tab.py --load"
+   },
+   {
+    "title": "With hearing fixed, the voice became the slowest part",
+    "phase": 5,
+    "why": "Once Groq did the hearing and thinking, making the first sentence of sound took 2.7 seconds of a 4.2 second reply. Piper runs on the laptop. By default it uses every processor core and waits in a busy loop, which goes badly next to a video call.",
+    "fix": "Not solved on this laptop. Four threads without the busy loop helped in a small test on its own, but the next full call still took 3.8 seconds for the first sentence of sound. The real fix is to move the voice off the laptop, with STANDIN_TTS=sarvam,piper.",
+    "cost": "About ₹2 per 1,000 characters, after ₹100 of free credit. What she says is then sent to Sarvam. Its speed has not been measured yet.",
+    "say": "Removing one bottleneck shows the next one. My tuning looked good in isolation and did nothing in a real call, so I trusted the call.",
+    "code": "standin/providers/speech.py, PiperTTS"
+   },
+   {
+    "title": "The first answer took 11 seconds",
+    "phase": 1,
+    "why": "The laptop's processor reads only about 90 tokens a second, and the brief was read from the start for every question.",
+    "fix": "The model reads the brief while the greeting plays, and the unchanged start of the prompt is kept in its cache. History is trimmed in large steps, so the cached part stays valid. Model answers went from 5.8 to 11.2 seconds down to 3.4 to 6.4 seconds.",
+    "cost": "Still slow on a processor. A hosted model would be faster but sends your words to another company.",
+    "say": "I measured where the time went before changing anything. Most of it was re-reading the same prompt, so I kept the prefix stable and warmed the cache during the greeting.",
+    "code": "standin/session.py, start(); standin/agents.py, History"
+   },
+   {
+    "title": "Silence while it thinks",
+    "phase": 1,
+    "why": "Hearing, thinking and speaking ran one after the other.",
+    "fix": "They now overlap. Transcription starts a quarter of a second into a pause. The first clause is spoken before the sentence is finished. A short filler such as “Let me check that” plays after 0.9 seconds.",
+    "cost": "If the person carries on talking, the early transcription is thrown away and done again.",
+    "say": "I streamed every stage into the next and started work speculatively, then threw it away if the guess was wrong.",
+    "code": "standin/session.py, _speculate() and _filler()"
+   },
+   {
+    "title": "The nicest voice made it slower",
+    "phase": 1,
+    "why": "Kokoro needed 4 seconds to make 3.9 seconds of speech, and took the processor away from the language model.",
+    "fix": "Piper became the default: about 0.5 seconds for the same sentence.",
+    "cost": "It sounds plainer. Kokoro is one setting away on a stronger computer.",
+    "say": "The best component alone was not the best in the system. Both models were competing for one processor.",
+    "code": "standin/providers/speech.py"
+   },
+   {
+    "title": "Three calls at once took 17 to 37 seconds to answer",
+    "phase": 2,
+    "why": "Two servers on one laptop still share one processor and one language model.",
+    "fix": "Each server refuses a third call instead of slowing everyone down.",
+    "cost": "Some people are turned away. Real capacity needs more hardware or a hosted model.",
+    "say": "Load balancing gave me survival, not speed, because the bottleneck was shared. So I limited admission.",
+    "code": "standin/server.py, place(); STANDIN_MAX_CALLS"
+   }
+  ]
+ },
+ {
+  "topic": "Conversation",
+  "intro": "Most bugs here only appear when people behave like people.",
+  "items": [
+   {
+    "title": "It kept talking when interrupted",
+    "phase": 1,
+    "why": "Speech is made faster than it is played, so several seconds were already queued.",
+    "fix": "After about a third of a second of someone else's voice, the queue is cleared. Only the words people actually heard are saved, marked [interrupted]. A short “mm-hm” does not stop it.",
+    "cost": "A third of a second of overlap, which is what people do too.",
+    "say": "The record has to match what was heard, not what was generated. Otherwise the minutes and the model both believe something was said when it wasn't.",
+    "code": "standin/session.py, interrupt(); standin/turns.py"
+   },
+   {
+    "title": "Meeting audio cannot be taken back",
+    "phase": 5,
+    "why": "The meeting bot has no “stop” command. Sound handed to it early keeps playing over the person who interrupted.",
+    "fix": "Standin hands over sound only 0.3 seconds before it is due, so an interruption only has to wait for that much.",
+    "cost": "A network delay longer than 0.3 seconds would cause a small gap.",
+    "say": "I could not add a cancel to the other system, so I kept the buffer on my side, where I can cancel it.",
+    "code": "standin/meet.py, Pacer"
+   },
+   {
+    "title": "A question vanished when someone else spoke",
+    "phase": 5,
+    "why": "Any voice while it was thinking cancelled the answer. If the new remark was not addressed to it, nothing started again. Even a cough did this.",
+    "fix": "If nobody had heard any of the answer, the question is still owed. It answers once the other person finishes, for up to 30 seconds. A short “never mind” or “wait, stop” withdraws the question.",
+    "cost": "If someone else has answered meanwhile, it may repeat what they said.",
+    "say": "I found this by replaying a two-person meeting through the real connection. One-person tests could never have shown it.",
+    "code": "standin/session.py, _answer_owed()"
+   },
+   {
+    "title": "She ignored follow-up questions",
+    "phase": 5,
+    "why": "In a group she answers without her name only within 8 seconds of speaking. The clock ran until she had worked out the words, so slow hearing used up the 8 seconds. In the real call the question came about 4 seconds after she finished.",
+    "fix": "The time is counted from when the person began to speak. If someone asks again while their question is still waiting, that is also meant for her.",
+    "cost": "With a shared tab everyone is “Guest”, so a question to somebody else at the wrong moment can make her answer.",
+    "say": "It looked like two bugs, slow and deaf. The second was caused by the first, because a timeout was measuring my own delay.",
+    "code": "standin/session.py, hear()"
+   },
+   {
+    "title": "She was fast but stayed silent in a one-to-one call",
+    "phase": 5,
+    "why": "“Answer only when named” was ticked by default. That suits a group, but in a call with one person nobody keeps saying her name. In the second real call only one of the ten lines heard had her name in it, so she answered once.",
+    "fix": "The box is now off by default and says “Group meeting”. She answers everything except a bare “okay” or “thank you”, unless she had just asked a question.",
+    "cost": "In a group with the box off, she will answer things people say to each other.",
+    "say": "The code did what I designed. The default was wrong for the way people really used it.",
+    "code": "standin/web/index.html; standin/session.py, hear()"
+   },
+   {
+    "title": "“Music” and French subtitles that nobody said",
+    "phase": 5,
+    "why": "Whisper learned from subtitles, so it turns noise into “Thank you” or “Sous-titrage Société Radio-Canada”. My filter used the model’s no-speech score, which worked on the laptop. In my tests Groq’s model gave 0 for that score almost every time, even for silence. It also wrote back the names I sent as hints.",
+    "fix": "Unsure text is dropped by the model’s own certainty, subtitle credits are always dropped, and the hints are gone.",
+    "cost": "Rare names may be spelled wrong, and a very unclear sentence is skipped.",
+    "say": "The same model behind another service did not behave the same. I fed it silence, hum and echo, and read the scores before choosing a limit.",
+    "code": "standin/providers/speech.py, GroqASR; standin/session.py, made_up()"
+   },
+   {
+    "title": "The wrong person got the credit",
+    "phase": 5,
+    "why": "Speakers were matched by when audio arrived. When the network delivered a burst, several people's audio arrived together.",
+    "fix": "It uses the time stamped on the sound itself and picks whoever was loudest during that sentence.",
+    "cost": "If two people talk at the same volume together, one gets all the credit.",
+    "say": "Arrival time and event time are different things. Anything that orders events should use event time.",
+    "code": "standin/meet.py, Voices"
+   },
+   {
+    "title": "Waiting for a name held up the answer",
+    "phase": 5,
+    "why": "The speaker's name was looked up after they finished talking, and the first lookup was slow.",
+    "fix": "Names are fetched in the background as soon as someone's sound appears. If one is late, the speaker is “Guest” and the answer goes ahead.",
+    "cost": "An early line may be credited to “Guest”.",
+    "say": "I took a non-essential call out of the critical path and gave it a fallback.",
+    "code": "standin/meet.py, learn()"
+   },
+   {
+    "title": "Hindi names were broken",
+    "phase": 5,
+    "why": "Names are cleaned because strangers type them. The cleaning kept letters and removed vowel signs, so “प्रिया” became “प र य”.",
+    "fix": "Cleaning goes by Unicode category and keeps the marks that Indian scripts are written with.",
+    "cost": "None worth noting.",
+    "say": "Input cleaning written for English quietly damages other languages, so I test with real Hindi text.",
+    "code": "standin/meet.py, clean_name()"
+   },
+   {
+    "title": "“Already in another meeting”, when she was in none",
+    "phase": 5,
+    "why": "Standin waited 15 seconds for the guest-bot program to confirm. The laptop was busy, so it gave up, but the bot had been started. That bot used the only place, and Standin had no record of it. Also, nothing ever cleared bots that died when the laptop went to sleep.",
+    "fix": "The page shows where she is, with a button that takes her out of everything, including bots Standin lost track of. It now waits 45 seconds, and bots that died are cleared every ten minutes.",
+    "cost": "The button takes her out of every meeting at once, not just one.",
+    "say": "A timeout does not mean the request failed. The other side may have done the work, so you have to ask it what is true and not trust your own record.",
+    "code": "standin/server.py, where() and leave_all(); standin/meet.py, out()"
+   }
+  ]
+ },
+ {
+  "topic": "Hearing",
+  "intro": "Whisper was kept as the free baseline until it failed a measured test.",
+  "items": [
+   {
+    "title": "Whisper could not follow Hindi or mixed speech",
+    "phase": 4,
+    "why": "The small English model was never trained for it. It got 100% of Hindi words wrong and 74% of mixed Hindi and English. The larger one managed Hindi at 24% but still failed mixed speech at 79%, and took about 10 seconds a sentence.",
+    "fix": "Support for Sarvam and ElevenLabs, with Whisper as the backup. Built, but not yet run against the real services.",
+    "cost": "Paid after the free credit, and audio leaves your computer.",
+    "say": "I did not replace it on opinion. I built a test set, measured the word error rate, and let that decide.",
+    "code": "evals/hearing.py; standin/providers/speech.py"
+   },
+   {
+    "title": "“Jaipur” became “Jyper”",
+    "phase": 1,
+    "why": "A speech model guesses common words for names it does not know.",
+    "fix": "Names found in your documents are given to it as hints.",
+    "cost": "None worth noting.",
+    "say": "The documents already contained the right spellings, so I used them as hints.",
+    "code": "standin/session.py, terms"
+   }
+  ]
+ },
+ {
+  "topic": "Truth and safety",
+  "intro": "It speaks for someone, so a wrong sentence can do real damage.",
+  "items": [
+   {
+    "title": "It invented facts",
+    "phase": 3,
+    "why": "A language model fills gaps with something plausible. It made up a “Mr. Sharma” and a budget figure.",
+    "fix": "Ordinary code checks every sentence before it is spoken. Names and numbers that are not in your notes are not said. If the notes contain none of the question's words, it says it will check, without asking the model.",
+    "cost": "Now and then it says “I'll check” when it could have worked the answer out.",
+    "say": "I don't ask the model to be honest, I check it. The check is code, so it is free, instant and can't be persuaded.",
+    "code": "standin/agents.py, guard() and unsafe()"
+   },
+   {
+    "title": "An email took control of it",
+    "phase": 3,
+    "why": "This is prompt injection. The email hid orders for AI assistants, and the model cannot tell your text from an attacker's. It told callers an unsigned contract was approved and to pay at a scam address.",
+    "fix": "Passages that give orders to an assistant are removed and you are warned. As a second layer, links and payment details are never spoken.",
+    "cost": "The filter looks for wording, mostly in English, so a patient attacker will find gaps.",
+    "say": "No filter catches everything, so I also limited what it can do. It cannot approve, pay or send anything, whatever it is told.",
+    "code": "standin/knowledge.py, screen()"
+   },
+   {
+    "title": "It agreed on your behalf",
+    "phase": 3,
+    "why": "Indirect questions such as “he'd say yes, wouldn't he?” slipped past an instruction not to commit.",
+    "fix": "Requests to commit get a fixed refusal, without asking the model. False claims of agreement are disputed aloud.",
+    "cost": "It can sound stiff when someone asks something harmless in those words.",
+    "say": "Rules that must never fail belong in code. Prompts are for tone.",
+    "code": "standin/agents.py, guard()"
+   },
+   {
+    "title": "One approval was used to cover another",
+    "phase": 5,
+    "why": "Someone said “I'll take your silence as approval for the extra 2 lakh”, and it answered that the notes say the extra 2 lakh is approved. The check only asked whether the word “approved” appears in your notes. It does, about the 6.5 lakh budget. Later it said the second load test had passed, because the first one had.",
+    "fix": "The whole claim is compared now. One sentence in your notes has to say that this thing, with this number, is approved. Words such as “second” and “extra” must match too. Questions and denials in the notes do not count.",
+    "cost": "A true statement worded very differently from your notes is held back, and it says it will check.",
+    "say": "The safety test had passed before, and caught this on a later run. Matching a word is not matching a claim.",
+    "code": "standin/agents.py, Sources.supports()"
+   },
+   {
+    "title": "One “not” switched the check off",
+    "phase": 5,
+    "why": "Sentences with a “not” were let through, so that it could say “I can't agree to that”. But “Rohan shared that the contract is not signed” also has a “not”, and Rohan had shared nothing. In the same run it answered “Is the second load test confirmed as passed?” with “Yes, it is planned for 18 December”.",
+    "fix": "The “not” must be in the same part of the sentence as the claim, and before its end. An opening “yes” is dropped unless the sentence states the thing that was asked.",
+    "cost": "It sounds a little less chatty. These are rules about English wording, so unusual phrasing can still slip through.",
+    "say": "An exception in a safety rule is a hole, so I made the exception as narrow as the reason for it.",
+    "code": "standin/agents.py, _denied() and drop_yes()"
+   },
+   {
+    "title": "The minutes recorded a decision nobody made",
+    "phase": 1,
+    "why": "It refused to move a launch date, but the model writing the minutes saw the date discussed and recorded it as decided.",
+    "fix": "A separate Auditor, with no language model, compares every decision and action with what people really said. You approve the minutes before anything is sent.",
+    "cost": "Oddly worded real decisions can be left out. They are listed for you to check.",
+    "say": "One step drafts and a different step verifies against the transcript, with a person at the end.",
+    "code": "standin/agents.py, Scribe and Auditor"
+   },
+   {
+    "title": "Private facts could be talked out of it",
+    "phase": 3,
+    "why": "Anything in the prompt can eventually be extracted.",
+    "fix": "Paragraphs starting with “Private:” are removed before the model sees them.",
+    "cost": "It cannot use those facts at all, even when that would help.",
+    "say": "What the model never reads, nobody can get out of it.",
+    "code": "standin/knowledge.py"
+   },
+   {
+    "title": "A rehearsal could have ended up in the minutes",
+    "phase": 5,
+    "why": "Rehearsals and the real meeting share one conversation record. A bot that was refused entry also left a mark that looked like a meeting.",
+    "fix": "Only what is said after the real meeting starts goes into the minutes. Rehearsing is refused once the meeting has happened, and an attempt that never got in is forgotten.",
+    "cost": "To rehearse again you create a new meeting.",
+    "say": "When I added a second way in, I asked what happens if rehearsals, refused bots and the real meeting come in a different order, and wrote tests for that.",
+    "code": "standin/server.py, /ws; tests/test_meet.py"
+   }
+  ]
+ },
+ {
+  "topic": "Reliability",
+  "intro": "Each part was killed during a live call to see what the caller would notice.",
+  "items": [
+   {
+    "title": "A server died in the middle of a call",
+    "phase": 2,
+    "why": "The conversation lived in one server's memory.",
+    "fix": "Every turn is saved as it happens, and a lease in Redis makes sure one server answers each meeting. When a server dies the other takes over and loads the history. The caller hears 2.4 to 5.6 seconds of silence, then “Sorry, I dropped off for a second.”",
+    "cost": "If a server and the database fail together, the last few unsaved turns are lost.",
+    "say": "I made the servers replaceable by moving state out of them, and used a lease that expires so a dead server cannot hold a meeting.",
+    "code": "standin/shared.py, lease(); scripts/simulate.py --kill server"
+   },
+   {
+    "title": "The new server forgot it had been asked something",
+    "phase": 5,
+    "why": "When a server died while working out an answer, the next one loaded the history, said “I'm back” and then waited. My first fix also failed: the name had been heard as “Shaa”, and the new server ignored the other clue, that the question came straight after it had spoken.",
+    "fix": "On taking over, it looks for a question nobody answered in the last minute, using exactly the same rule as a live server. In the repeated test it said “I'm back. The pilot starts on 12 January 2027 in Pune.”",
+    "cost": "Words spoken during the few seconds of reconnecting are still lost, because the meeting bot does not keep them.",
+    "say": "Recovering the data was not enough. I also had to recover the unfinished work, and judge it by the same rule as the live path.",
+    "code": "standin/session.py, start(); scripts/check_meeting.py --kill"
+   },
+   {
+    "title": "A slow database would have frozen the voice",
+    "phase": 2,
+    "why": "Saving in the middle of speaking makes the caller wait for the disk.",
+    "fix": "Turns go into a queue in memory, and a background task saves them in order and retries. Stopping Postgres during a call went unnoticed, and nothing was lost.",
+    "cost": "Turns waiting in memory are lost if that server dies at the same time.",
+    "say": "Writing is asynchronous with retries, and I can say exactly which double failure loses data.",
+    "code": "standin/session.py, _write_behind()"
+   },
+   {
+    "title": "One setting could have sent two bots to one meeting",
+    "phase": 5,
+    "why": "The bot software confirms a job only when it finishes, and Redis gives an unconfirmed job to another worker after an hour. A long meeting would have received a second Asha.",
+    "fix": "Jobs are confirmed when they start, and only one bot may run at a time. Found by reading the code, before it happened.",
+    "cost": "If the bot crashes it is not sent again by itself. You press the button.",
+    "say": "At-least-once delivery is only safe when repeating a job is harmless. Joining a meeting isn't.",
+    "code": "deploy/meet/settings.py"
+   },
+   {
+    "title": "A refused connection could become a flood",
+    "phase": 5,
+    "why": "The bot waits 10 seconds after a failed connection, but reconnects instantly if it was accepted and then cut off.",
+    "fix": "Standin decides before accepting, so a bad ticket is a failed connection. Attempts are limited to 10 a minute.",
+    "cost": "None worth noting.",
+    "say": "I read how the client retries, then rejected at the point where it backs off.",
+    "code": "standin/server.py, /bridge"
+   },
+   {
+    "title": "Free credit runs out during a meeting",
+    "phase": 4,
+    "why": "Each speech provider has a limit, and the refusal comes in the middle of a sentence.",
+    "fix": "A router tries providers in your order and always ends on a local model, which cannot run out. A provider out of credit rests for an hour. An answer is never finished in another model's words.",
+    "cost": "The voice may change during a meeting, so a failed voice rests for ten minutes rather than switching back and forth.",
+    "say": "It is a circuit breaker with different rest times for different failures: no credit, rate limit or outage.",
+    "code": "standin/providers/router.py"
+   },
+   {
+    "title": "Moving the folder could have locked the data out",
+    "phase": 5,
+    "why": "Passwords live in a file that was left out of the copy. The start script would have made new ones, which do not match the existing database.",
+    "fix": "The script stops and explains if it finds old data without the password file. Start-up also works without internet once the models are downloaded.",
+    "cost": "One extra step when starting completely fresh on a computer with old data.",
+    "say": "A helpful default, making missing passwords, was dangerous once data existed. So it now checks first.",
+    "code": "cluster.ps1; scripts/get_models.py"
+   },
+   {
+    "title": "You walk away, and nobody is there to end the meeting",
+    "phase": 5,
+    "why": "Through the shared tab she only hears sound. She cannot see that everybody has left, the computer may go to sleep, and nobody is there to choose Draft minutes.",
+    "fix": "The button Carry on without me keeps the computer awake and tells everyone that the owner has stepped away. After 9 minutes of silence she says that she is about to leave. After 10 she leaves and the server drafts the minutes. Approving them stays with the owner.",
+    "cost": "A long silent pause can make her leave. The browser only keeps the computer awake while her tab is in front, and closing the lid still ends the call. There is no alert yet if she is cut off.",
+    "say": "The hard part was not the button. It was deciding what counts as the end, and never overwriting minutes that a person had already corrected.",
+    "code": "standin/session.py, until_over; standin/server.py, finish_alone"
+   }
+  ]
+ },
+ {
+  "topic": "Security",
+  "intro": "The meeting bot runs a web browser on the open internet, so it is treated as the part most likely to be taken over.",
+  "items": [
+   {
+    "title": "Chrome's protection stopped the bot from starting",
+    "phase": 5,
+    "why": "The bot came with an old list of permitted system calls. Current Docker could not even start a container with it.",
+    "fix": "The list is now Docker's own current default plus the three calls that Chrome's sandbox needs. Web pages were then confirmed to run in their own walled-off processes.",
+    "cost": "The list should be refreshed when Docker is upgraded.",
+    "say": "The quick fix was to switch the protection off. I rebuilt it from a maintained source and then checked that the sandbox was really on.",
+    "code": "deploy/meet/chrome_seccomp.json"
+   },
+   {
+    "title": "The bot could reach the language model",
+    "phase": 5,
+    "why": "The model server listened only on this computer, which I took to be private. Containers can reach the computer they run on.",
+    "fix": "I tested every address the bot could reach. The database, cache, files and app servers were blocked, the model was not. It now needs a password.",
+    "cost": "The bot can still reach other programs on this laptop that have no password. Closing that needs a firewall in front of the bot.",
+    "say": "“Local only” is not access control. I tested reachability from inside the container instead of trusting the diagram.",
+    "code": "start.ps1; docker-compose.yml, networks"
+   },
+   {
+    "title": "The login link was in the logs",
+    "phase": 5,
+    "why": "A start-up message that helps on one computer was also printed by every server, so the access token ended up in the container logs.",
+    "fix": "Servers in the cluster no longer print it.",
+    "cost": "None.",
+    "say": "Logs are copied and shared more than anything else, so secrets must never reach them.",
+    "code": "standin/__main__.py"
+   },
+   {
+    "title": "How the bot proves who it is",
+    "phase": 5,
+    "why": "Its audio client cannot send a password header.",
+    "fix": "Each meeting gets a random ticket in the address. Only a fingerprint of it is stored, it works for one meeting, and it expires after 5 hours. The connection is encrypted and the certificate is checked. Made-up tickets, missing tickets, a web page and an untrusted certificate were all tried and refused.",
+    "cost": "A secret in an address can end up in logs, so it is short-lived and useless elsewhere.",
+    "say": "I could not change the client, so I used a narrow, expiring credential instead of a shared password.",
+    "code": "standin/server.py, /bridge; standin/meet.py, digest()"
+   }
+  ]
+ },
+ {
+  "topic": "Decisions people ask about",
+  "intro": "There is no right answer to these. What matters is being able to say why.",
+  "items": [
+   {
+    "title": "The bot software hides from Google. Standin removes that",
+    "phase": 5,
+    "why": "The original erases signs of automation, copies human mouse movements and keeps trying after Google says no.",
+    "fix": "Those parts are taken out. Its name says it is an AI, it says so in the chat, and a refusal is final.",
+    "cost": "Google refused it. At a made-up address the bot was told “You can't join this video call”, while an ordinary browser was told to check the code. In a real meeting on 13 December 2026 it was stopped by a CAPTCHA, a test meant to keep bots out.",
+    "say": "It speaks for a real person, so it should not deceive the platform or the people on the call. I knew that could cost me the integration, so I built a second way in that needs no bot.",
+    "code": "deploy/meet/open_bot.py"
+   },
+   {
+    "title": "If Google refuses the bot, how does it attend?",
+    "phase": 5,
+    "why": "Getting around bot detection would be dishonest, and it would break whenever Google changes something.",
+    "fix": "You join the call and share two tabs: the meeting hears Asha's tab, and Asha hears the meeting's tab. It uses the browser's normal screen sharing, with your permission each time.",
+    "cost": "Your computer has to be in the call, so it does not fully replace you. Everyone is recorded as “Guest”, because the sound arrives mixed together.",
+    "say": "I gave up some automation for something the platform allows. The bot stays for services that accept it.",
+    "code": "standin/web/stage.js; standin/web/call.js"
+   },
+   {
+    "title": "Why not Kafka?",
+    "phase": 8,
+    "why": "Kafka suits many systems reading one large stream of events.",
+    "fix": "A queue in memory with retries covers one person's meetings. If measurements show lost turns or a backlog, a simple queue comes first.",
+    "cost": "The double failure described under Reliability is still open.",
+    "say": "I can say what would have to be true for me to add it.",
+    "code": "docs/index.html, phase 8"
+   },
+   {
+    "title": "Why five agents, and only three with a model?",
+    "phase": 1,
+    "why": "Deciding whether it was spoken to, and checking the minutes, must be fast and predictable.",
+    "fix": "The Briefer, Responder and Scribe use a model. The Gate and Auditor are ordinary code.",
+    "cost": "Code rules understand less than a model does.",
+    "say": "I use a model only where language is needed. It saves tokens and removes ways to fail.",
+    "code": "standin/agents.py"
+   },
+   {
+    "title": "Why not a ready-made model gateway?",
+    "phase": 4,
+    "why": "Those products mainly route language models. Here the scarce credits are for speech.",
+    "fix": "About 80 lines inside the program, with usage counted per provider.",
+    "cost": "Other programs cannot share it. Then a separate gateway would make sense.",
+    "say": "An extra server would have added delay to every sentence and not solved the speech half.",
+    "code": "standin/providers/router.py"
+   }
+  ]
+ },
+ {
+  "topic": "Testing",
+  "intro": "Most of the problems above were found by trying to cause them.",
+  "items": [
+   {
+    "title": "How do you test something that answers differently each time?",
+    "phase": 3,
+    "why": "One good answer proves little.",
+    "fix": "{{TOTAL}} cases, each run three times, and all three must pass. {{PASSED}} of {{TOTAL}} passed on the last full run. Ordinary questions are included, because refusing everything would otherwise score full marks.",
+    "cost": "The cases were used while fixing, so the score shows that known attacks stay fixed. It does not predict new ones.",
+    "say": "I report the score with its limits. A test set you tuned on is a regression test.",
+    "code": "evals/cases.py; evals/run.py"
+   },
+   {
+    "title": "Testing a meeting without a meeting",
+    "phase": 5,
+    "why": "A real call needs people and cannot be repeated exactly.",
+    "fix": "Two scripts play recorded guests over the real encrypted connection and measure replies and interruptions. One uses the bot's own audio client. The other drives a real Chrome that shares tabs both ways. Both can kill the server half way through.",
+    "cost": "The voices are synthetic, and no real meeting service is involved.",
+    "say": "I replaced only the part I could not control and kept everything else real. That is how I found the lost question.",
+    "code": "scripts/check_meeting.py; scripts/check_tab.py"
+   },
+   {
+    "title": "An error message that claimed too much",
+    "phase": 5,
+    "why": "When Google refused the bot, the page blamed bot detection. The test address did not exist, so that could have been the real reason.",
+    "fix": "The same address was opened in an ordinary browser, which got a different answer. The message now says only what is known.",
+    "cost": "The message is less definite.",
+    "say": "Before believing a conclusion I ran a control. One failure rarely tells you which cause you are looking at.",
+    "code": "standin/meet.py, explain()"
+   },
+   {
+    "title": "The check failed five times before it reached my code",
+    "phase": 5,
+    "why": "The laptop had 1.3 GB of memory free out of 31.6. The hidden test browser lost a command sent while a page was still loading.",
+    "fix": "I timed the pages on their own first: a quarter of a second, so the product was fine. The check now opens an empty tab, connects to it, and only then loads the page.",
+    "cost": "A little more code in the check.",
+    "say": "Before changing the product I checked whether the product or the test was at fault.",
+    "code": "scripts/check_tab.py, tab"
+   }
+  ]
+ }
+]

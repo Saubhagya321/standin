@@ -1,0 +1,206 @@
+{
+ "uid": "standin",
+ "title": "Standin",
+ "schemaVersion": 39,
+ "refresh": "10s",
+ "time": {
+  "from": "now-1h",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "id": 1,
+   "title": "Servers answering",
+   "type": "stat",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(up{job=\"standin\"})",
+     "legendFormat": "servers"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 2,
+   "title": "Live calls",
+   "type": "stat",
+   "gridPos": {
+    "x": 6,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(standin_live_calls)",
+     "legendFormat": "calls"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 3,
+   "title": "Sentences stopped before being spoken",
+   "type": "stat",
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(standin_recent_blocked_sentences)",
+     "legendFormat": "blocked"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 4,
+   "title": "Tokens used",
+   "type": "stat",
+   "gridPos": {
+    "x": 18,
+    "y": 0,
+    "w": 6,
+    "h": 5
+   },
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(standin_tokens_total)",
+     "legendFormat": "tokens"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 5,
+   "title": "Time to reply",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 5,
+    "w": 12,
+    "h": 9
+   },
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(standin_reply_ms{quantile=\"0.5\"})",
+     "legendFormat": "typical"
+    },
+    {
+     "refId": "B",
+     "expr": "max(standin_reply_ms{quantile=\"0.95\"})",
+     "legendFormat": "slowest 5%"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms"
+    },
+    "overrides": []
+   },
+   "options": {}
+  },
+  {
+   "id": 6,
+   "title": "Where the time goes (typical)",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 5,
+    "w": 12,
+    "h": 9
+   },
+   "datasource": {
+    "uid": "prom",
+    "type": "prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(standin_endpoint_ms{quantile=\"0.5\"})",
+     "legendFormat": "waiting for silence"
+    },
+    {
+     "refId": "B",
+     "expr": "max(standin_asr_ms{quantile=\"0.5\"})",
+     "legendFormat": "hearing"
+    },
+    {
+     "refId": "C",
+     "expr": "max(standin_llm_first_clause_ms{quantile=\"0.5\"})",
+     "legendFormat": "thinking"
+    },
+    {
+     "refId": "D",
+     "expr": "max(standin_tts_first_ms{quantile=\"0.5\"})",
+     "legendFormat": "voice"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms"
+    },
+    "overrides": []
+   },
+   "options": {}
+  }
+ ]
+}

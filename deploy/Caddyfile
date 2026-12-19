@@ -1,0 +1,48 @@
+{
+	admin off
+	auto_https disable_redirects
+}
+
+# Local: Caddy makes its own certificate. With a real domain, replace the address with it, delete
+# "tls internal", and Caddy gets a free trusted certificate and renews it by itself.
+https://localhost:8443 {
+	tls internal
+	encode gzip
+	request_body {
+		max_size 12MB
+	}
+	header -Server
+	reverse_proxy app1:8080 app2:8080 {
+		lb_policy least_conn
+		lb_try_duration 4s
+		fail_duration 10s
+		health_uri /healthz
+		health_interval 3s
+		health_timeout 2s
+		health_headers {
+			Host localhost
+		}
+	}
+}
+
+# The meeting bot's door. It opens onto the audio bridge and nothing else: no page, no API.
+https://bridge.standin.internal:8444 {
+	tls internal
+	header -Server
+	handle /bridge/* {
+		reverse_proxy app1:8080 app2:8080 {
+			lb_policy least_conn
+			lb_try_duration 4s
+			fail_duration 10s
+			health_uri /healthz
+			health_interval 3s
+			health_timeout 2s
+			health_headers {
+				Host localhost
+			}
+		}
+	}
+	handle {
+		respond 404
+	}
+}

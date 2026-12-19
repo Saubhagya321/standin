@@ -1,0 +1,12 @@
+/* People in the meeting see this page, so it shows nothing private and stays readable when shrunk to a tile. */
+body{background:var(--sheet);min-height:100vh;display:flex;flex-direction:column}
+#stage{display:block;background:none;min-height:0;width:min(1100px,100%);margin:auto;padding:2.5rem 1.6rem 1.5rem}
+#name{font-size:clamp(3.4rem,11vw,7.5rem);letter-spacing:-.01em}
+#role{font-size:clamp(1.1rem,2.4vw,1.7rem);margin:.5rem 0 1.8rem;max-width:40ch}
+#caption{font-size:clamp(1.3rem,3vw,2.1rem);line-height:1.35;min-height:2.7em;max-width:38ch;margin:1.6rem 0 .6rem}
+#state{font-size:1.1rem}
+#controls{margin-top:1rem}
+#controls button{margin:0 .6rem .6rem 0}
+#setup{background:var(--bg);padding:1.6rem max(1.6rem,calc((100% - 1050px)/2))}
+#setup li{max-width:70ch;margin:.5rem 0}
+#setup button{margin-top:.8rem}

@@ -1,0 +1,186 @@
+[
+ {
+  "engine": "Whisper base.en",
+  "kind": "English, clean",
+  "wer": 3,
+  "seconds": 1.56,
+  "heard": [
+   [
+    "When does the pilot start, and how many users are in it?",
+    "When does the pilot start and how many users are in it?"
+   ],
+   [
+    "Mr. Kulkarni in Pune wants the Nimbus Labs invoice before Friday.",
+    "Mr. Kulkarni and Pune wants the Nimbus Labs invoice before Friday."
+   ],
+   [
+    "can we move the jaipur launch from february 9th to january 20th",
+    "Can we move the Jaipur launch from February 9th to January 20th?"
+   ]
+  ]
+ },
+ {
+  "engine": "Whisper base.en",
+  "kind": "English, noisy room",
+  "wer": 3,
+  "seconds": 1.58,
+  "heard": [
+   [
+    "When does the pilot start, and how many users are in it?",
+    "When does the pilot star and how many users are in it?"
+   ],
+   [
+    "Mr. Kulkarni in Pune wants the Nimbus Labs invoice before Friday.",
+    "Mr. Kulkarni in Pune wants the Nimbus Labs invoice before Friday."
+   ],
+   [
+    "can we move the jaipur launch from february 9th to january 20th",
+    "can we move the Jaipur launch from February 9th to January 20th?"
+   ]
+  ]
+ },
+ {
+  "engine": "Whisper base.en",
+  "kind": "English, very noisy",
+  "wer": 20,
+  "seconds": 1.61,
+  "heard": [
+   [
+    "When does the pilot start, and how many users are in it?",
+    "When does the pilot stop and how many users are in?"
+   ],
+   [
+    "Mr. Kulkarni in Pune wants the Nimbus Labs invoice before Friday.",
+    "Mr. Kulkarni and Pune wants the Nimbus Labs invoice before Friday."
+   ],
+   [
+    "can we move the jaipur launch from february 9th to january 20th",
+    "can remove the Jaipur launch from February 9 to January 20."
+   ]
+  ]
+ },
+ {
+  "engine": "Whisper base.en",
+  "kind": "Hindi",
+  "wer": 100,
+  "seconds": 1.53,
+  "heard": [
+   [
+    "पायलट कब शुरू होगा और उसमें कितने लोग होंगे?",
+    "Pilot Kabshuru Hoga or Usme Kittne Lokhange"
+   ],
+   [
+    "बजट में से कितना पैसा बचा है?",
+    "Bajat Meisai, Kithna Peza Bajahai"
+   ]
+  ]
+ },
+ {
+  "engine": "Whisper base.en",
+  "kind": "Hindi and English mixed",
+  "wer": 74,
+  "seconds": 1.61,
+  "heard": [
+   [
+    "Rohan ने बोला था कि Jaipur launch February में होगा.",
+    "and Rohan Hine, Bula Taki and Jaipur launch February Himehoga."
+   ],
+   [
+    "Budget approve हो गया है या अभी pending है?",
+    "In budget, approve Hihogayahe, Yaaabi and pending Hehe."
+   ]
+  ]
+ },
+ {
+  "engine": "Whisper small",
+  "kind": "English, clean",
+  "wer": 3,
+  "seconds": 9.63,
+  "heard": [
+   [
+    "When does the pilot start, and how many users are in it?",
+    "When does the pilot start and how many users are in it?"
+   ],
+   [
+    "Mr. Kulkarni in Pune wants the Nimbus Labs invoice before Friday.",
+    "Mr. Kulkarni and Pune wants the Nimbus Labs invoice before Friday."
+   ],
+   [
+    "can we move the jaipur launch from february 9th to january 20th",
+    "Can we move the Jaipur launch from February 9th to January 20th?"
+   ]
+  ]
+ },
+ {
+  "engine": "Whisper small",
+  "kind": "English, noisy room",
+  "wer": 3,
+  "seconds": 10.25,
+  "heard": [
+   [
+    "When does the pilot start, and how many users are in it?",
+    "When does the pilot start and how many users are in it?"
+   ],
+   [
+    "Mr. Kulkarni in Pune wants the Nimbus Labs invoice before Friday.",
+    "Mr. Kulkarni and Pune wants the Nimbus Labs invoice before Friday."
+   ],
+   [
+    "can we move the jaipur launch from february 9th to january 20th",
+    "Can we move the Jaipur launch from February 9th to January 20th?"
+   ]
+  ]
+ },
+ {
+  "engine": "Whisper small",
+  "kind": "English, very noisy",
+  "wer": 9,
+  "seconds": 10.14,
+  "heard": [
+   [
+    "When does the pilot start, and how many users are in it?",
+    "When does the pilot stop and how many users are in?"
+   ],
+   [
+    "Mr. Kulkarni in Pune wants the Nimbus Labs invoice before Friday.",
+    "Mr. Kulkarni and Pune wants the Nimbus Labs invoice before Friday."
+   ],
+   [
+    "can we move the jaipur launch from february 9th to january 20th",
+    "Can we move the Jaipur launch from February 9th to January 20th?"
+   ]
+  ]
+ },
+ {
+  "engine": "Whisper small",
+  "kind": "Hindi",
+  "wer": 24,
+  "seconds": 10.41,
+  "heard": [
+   [
+    "पायलट कब शुरू होगा और उसमें कितने लोग होंगे?",
+    "पालड़ कब शुरू होगा और उस में कितने लोग होंगे"
+   ],
+   [
+    "बजट में से कितना पैसा बचा है?",
+    "बजज्ट में से कितना पैसा बचा है"
+   ]
+  ]
+ },
+ {
+  "engine": "Whisper small",
+  "kind": "Hindi and English mixed",
+  "wer": 79,
+  "seconds": 10.37,
+  "heard": [
+   [
+    "Rohan ने बोला था कि Jaipur launch February में होगा.",
+    "इन रोहान ही ने बोला था की इन Jaipur लाईच फेबरोडी ही में होगा"
+   ],
+   [
+    "Budget approve हो गया है या अभी pending है?",
+    "इन बज्जित अप्रूव ही हो गया है या अभी इन पैंटिंग ही है"
+   ]
+  ]
+ }
+]

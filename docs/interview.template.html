@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Standin: problems, fixes and how to explain them</title>
+<style>{{STYLE}}
+article{border-top:1px solid var(--line);padding:1.5rem 0 1.2rem;break-inside:avoid}
+article h3{margin:0 0 .8rem;font-size:1.35rem}
+dl{display:grid;grid-template-columns:6.2rem minmax(0,66ch);gap:.5rem 1rem;margin:0}
+dt{font-weight:600;color:var(--quiet)}
+dd{margin:0}
+.say{background:var(--tint);border-left:4px solid var(--agent);padding:.8rem 1.1rem;margin:1rem 0 .6rem;max-width:76ch}
+.where{color:var(--quiet);font-size:.9rem;margin:0}
+@media(max-width:560px){dl{grid-template-columns:1fr;gap:.1rem}dd{margin-bottom:.6rem}}
+@media print{.say{background:none}section{padding-top:1.5rem}}
+</style>
+</head>
+<body>
+<nav aria-label="Topics">
+  <a href="#top"><b>Problems and fixes</b></a>
+  <a href="#minute">The project in one minute</a>
+  {{NAV}}
+  <a href="#limits">What not to claim</a>
+  <a href="index.html">The phases and diagrams<small>Other page</small></a>
+</nav>
+<main>
+<div id="top">
+  <h1>What broke, and how to explain it</h1>
+  <p>Every problem worth knowing from building Standin: why it happened, what fixed it and what the fix cost. The pink box under each one is a short way to say it in an interview. Put it in your own words, and open the file named below it first, because the next question is usually “show me”.</p>
+  <p style="color:var(--quiet)">{{COUNT}} entries. Last refreshed on {{DATE}}.</p>
+</div>
+<section id="minute">
+  <h2>The project in one minute</h2>
+  <p class="say">Standin attends a meeting for you. It reads your documents and emails, joins the call through a tab you share or as a guest, says it is an AI, answers from your notes, and drafts minutes for you to approve. Audio is streamed through voice detection, transcription, a language model and speech, and all of them overlap to keep the pause short. Two servers sit behind a load balancer, with the state in Postgres and Redis, so one can die in the middle of a call. The main design rule is that anything which must never go wrong is ordinary code, not a request to the model.</p>
+  <h3>Three to tell first</h3>
+  <ol>
+    <li><a href="#truth-and-safety">An email took control of it</a>. Shows you understand how language models are attacked.</li>
+    <li><a href="#conversation">A question vanished when someone else spoke</a>. Shows you test like a user and can find a bug in timing.</li>
+    <li><a href="#reliability">A server died in the middle of a call</a>. Shows you can keep a live system running.</li>
+  </ol>
+</section>
+{{BODY}}
+<section id="limits">
+  <h2>What not to claim</h2>
+  <p>Interviewers test the edges. These are the honest ones.</p>
+  <ul>
+    <li><b>Scale.</b> It was tested on one laptop, with three calls at most. The design allows more servers, but more load has not been tried.</li>
+    <li><b>Paid speech services.</b> Sarvam and ElevenLabs are connected and tested against imitations, not yet the real services.</li>
+    <li><b>Real meetings.</b> Both ways in were tested with recorded voices and a pretend meeting, not yet with real people on a real call. Google refused the bot in the one real meeting it was sent to.</li>
+    <li><b>The safety score.</b> {{PASSED}} of {{TOTAL}} is on cases that were used while fixing. Call it a regression test.</li>
+    <li><b>Who wrote it.</b> If you are asked, say you built it with an AI coding assistant. What you can own is the goal, the decisions and the trade-offs, so make sure you can defend each one here.</li>
+  </ul>
+</section>
+</main>
+</body>
+</html>
